@@ -15,3 +15,12 @@ Needs Python 3.10+, no packages.
     python agent.py followup
 
 `greenhouse` / `lever` in config take company board names, e.g. the `xyz` in `jobs.lever.co/xyz`.
+
+## More commands
+    python agent.py resume                       # add skills found in resume.txt
+    python agent.py add "LINK" "Company" "Title" --desc job.txt
+    python agent.py gap 3                        # skills the job asks for that you lack
+    python agent.py outreach 3                   # recruiter note and LinkedIn search
+    python agent.py prep 3                       # interview questions
+    python agent.py status 3 interview
+    python agent.py report                       # summary and applications.csv
