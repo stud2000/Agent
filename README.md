@@ -33,3 +33,7 @@ Run it daily at 10:00 (use your folder's real path):
     schtasks /create /tn JobAgent /sc daily /st 10:00 /tr "C:\path\to\Agent\run_daily.bat"
 
 Jobs from [Himalayas](https://himalayas.app) and [Remotive](https://remotive.com).
+
+## Voice mode
+    python voice.py
+Opens in Chrome. Click Speak and say "help". Chrome sends the audio to Google for recognition.
