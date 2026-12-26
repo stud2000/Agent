@@ -1,6 +1,6 @@
 const express = require('express'), mongoose = require('mongoose'), bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken'), cookieParser = require('cookie-parser');
-const helmet = require('helmet'), rateLimit = require('express-rate-limit');
+const helmet = require('helmet'), { rateLimit } = require('express-rate-limit');
 const { SKILLS, has, match, learn } = require('./match');
 
 const User = mongoose.model('User', new mongoose.Schema({
