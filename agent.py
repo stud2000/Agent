@@ -1,5 +1,5 @@
 """Job agent: find -> score -> draft -> you approve -> send/apply -> follow up."""
-import argparse, csv, email, html, imaplib, json, os, re, smtplib, sqlite3, urllib.parse, urllib.request, webbrowser
+import argparse, contextlib, csv, email, io, html, imaplib, json, os, re, smtplib, sqlite3, urllib.parse, urllib.request, webbrowser
 from datetime import date, timedelta
 from email.message import EmailMessage
 from pathlib import Path
@@ -46,7 +46,18 @@ def fetch(cfg):
     def lever(b):
         for j in get_json(f"https://api.lever.co/v0/postings/{b}?mode=json"):
             yield j["hostedUrl"], b, j["text"], j.get("categories", {}).get("location", ""), j.get("descriptionPlain", "")
-    sources = [("remotive", remotive())]
+    def himalayas():
+        for q in cfg["roles"]:
+            for page in (1, 2, 3):
+                url = "https://himalayas.app/jobs/api/search?" + urllib.parse.urlencode(
+                    {"q": q, "country": cfg.get("country", "IN"), "sort": "recent", "page": page})
+                jobs = get_json(url)["jobs"]
+                if not jobs:
+                    break
+                for j in jobs:
+                    where = ", ".join(map(str, j.get("locationRestrictions") or [])) or "Worldwide"
+                    yield j["applicationLink"], j["companyName"], j["title"], where, clean(j.get("description"))
+    sources = [("himalayas", himalayas()), ("remotive", remotive())]
     sources += [(f"greenhouse:{b}", greenhouse(b)) for b in cfg.get("greenhouse", [])]
     sources += [(f"lever:{b}", lever(b)) for b in cfg.get("lever", [])]
     for name, src in sources:
@@ -93,6 +104,9 @@ def draft(cfg, job):
         f"<resume>{resume}</resume>\n<job>{job['description'][:4000]}</job>")
     if text:
         return text
+    return template(cfg, job)
+
+def template(cfg, job):
     mine = [s for s in cfg["skills"] if has(s, job["description"])][:4] or cfg["skills"][:4]
     return (f"Hello,\n\nI am applying for the {job['title']} role at {job['company']}. "
             f"I have worked with {', '.join(mine)}, and my resume is attached.\n\n"
@@ -119,14 +133,16 @@ def get(c, i):
     return job
 
 def cmd_search(c, cfg, a):
-    n = 0
+    n = checked = 0
     for url, co, title, loc, desc in fetch(cfg):
+        checked += 1
         s = score(cfg, title, loc, desc)
         if s >= cfg["min_score"]:
             n += c.execute("INSERT OR IGNORE INTO jobs(url,company,title,location,description,score) "
                            "VALUES(?,?,?,?,?,?)", (url, co, title, loc, desc, s)).rowcount
-    print(f"{n} new matching jobs")
-    cmd_list(c, cfg, a)
+    print(f"Checked {checked} listings: {n} new matching jobs")
+    if not getattr(a, "quiet", False):
+        cmd_list(c, cfg, a)
 
 def cmd_list(c, cfg, a):
     for j in c.execute("SELECT * FROM jobs ORDER BY status, score DESC"):
@@ -183,7 +199,7 @@ def cmd_followup(c, cfg, a):
             body = (f"Hello,\n\nI applied for the {j['title']} role on {j['applied_on']} and remain "
                     f"very interested. Is there any update?\n\nRegards,\n{cfg['name']}")
             print(f"\nTo: {j['hr_email']}\n{body}")
-            if input("Send follow-up? [y/N] ").lower() == "y":
+            if getattr(a, "send", False) or input("Send follow-up? [y/N] ").lower() == "y":
                 send(j["hr_email"], f"Follow-up: {j['title']} - {cfg['name']}", body, attach=False)
                 c.execute("UPDATE jobs SET followups=followups+1, applied_on=? WHERE id=?",
                           (date.today().isoformat(), j["id"]))
@@ -270,6 +286,67 @@ def cmd_report(c, cfg, a):
             w.writerow([safe_cell(r[k]) for k in cols])
     print("Saved applications.csv (opens in Excel)")
 
+HR_MAIL = re.compile(r"\b(?:careers?|jobs?|hr|hiring|talent|recruit(?:ing|ment)?)@[\w-]+(?:\.[\w-]+)+", re.I)
+
+def check_ready(cfg):
+    missing = [f for f in ("resume.txt", "resume.pdf") if not (ROOT / f).exists()]
+    missing += [k for k in ("EMAIL_USER", "EMAIL_APP_PASSWORD") if not os.getenv(k)]
+    if cfg["name"] == "Your Name":
+        missing.append("your name in config.json")
+    if missing:
+        raise SystemExit("Set up first: " + ", ".join(missing))
+
+def cmd_auto(c, cfg, a):
+    """Search, apply by email, follow up, then report. Sends only with --send."""
+    if a.send:
+        check_ready(cfg)
+    log = io.StringIO()
+    with contextlib.redirect_stdout(log):
+        cmd_search(c, cfg, argparse.Namespace(quiet=True))
+        c.commit()
+        today = date.today().isoformat()
+        done = c.execute("SELECT COUNT(*) FROM jobs WHERE applied_on=? AND followups=0", (today,)).fetchone()[0]
+        left = max(cfg.get("max_per_day", 5) - done, 0)
+        used = {r[0].lower() for r in c.execute("SELECT hr_email FROM jobs WHERE status!='new' AND hr_email IS NOT NULL")}
+        manual = []
+        for j in c.execute("SELECT * FROM jobs WHERE status='new' AND score>=? ORDER BY score DESC",
+                           (cfg.get("auto_min_score", 40),)).fetchall():
+            found = HR_MAIL.search(j["description"] or "")
+            to = j["hr_email"] or (found.group(0) if found else None)
+            if not to:
+                manual.append(j)
+                continue
+            if left == 0 or to.lower() in used:
+                continue
+            used.add(to.lower())
+            left -= 1
+            if not a.send:
+                print(f"WOULD APPLY #{j['id']} {j['title']} @ {j['company']} -> {to}")
+                continue
+            body = template(cfg, j)
+            try:
+                send(to, f"Application: {j['title']} - {cfg['name']}", body)
+            except Exception as e:
+                print(f"FAILED #{j['id']}: {e}")
+                continue
+            c.execute("UPDATE jobs SET status='applied', hr_email=?, draft=?, applied_on=? WHERE id=?",
+                      (to, body, today, j["id"]))
+            c.commit()
+            print(f"APPLIED #{j['id']} {j['title']} @ {j['company']} -> {to}")
+        if a.send:
+            try:
+                cmd_followup(c, cfg, a)
+            except Exception as e:
+                print(f"Follow-up check failed: {e}")
+        print(f"\nNo email, apply yourself ({len(manual)}):")
+        for j in manual[:10]:
+            print(f"  #{j['id']} {j['score']}% {j['title']} @ {j['company']}\n     {j['url']}")
+    report = log.getvalue()
+    print(report)
+    (ROOT / "daily_report.txt").write_text(report, encoding="utf-8")
+    if a.send:
+        send(os.environ["EMAIL_USER"], f"Job agent report {date.today()}", report, attach=False)
+
 def main():
     load_env()
     p = argparse.ArgumentParser(description="Job application agent")
@@ -290,6 +367,7 @@ def main():
     x = sub.add_parser("status")
     x.add_argument("id", type=int)
     x.add_argument("status", choices=["new", "applied", "replied", "interview", "offer", "rejected", "skipped"])
+    sub.add_parser("auto").add_argument("--send", action="store_true")
     a = p.parse_args()
     c = db()
     try:

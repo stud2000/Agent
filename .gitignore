@@ -4,3 +4,5 @@ resume.pdf
 resume.txt
 __pycache__/
 applications.csv
+daily_report.txt
+agent.log
