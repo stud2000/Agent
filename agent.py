@@ -189,9 +189,9 @@ def cmd_followup(c, cfg, a):
                           (date.today().isoformat(), j["id"]))
                 c.commit()
 
-KNOWN_SKILLS = ["python", "java", "c++", "c", "javascript", "typescript", "html", "css", "react", "next.js",
-    "node", "node.js", "express", "mongodb", "sql", "mysql", "postgresql", "redis", "firebase", "git",
-    "docker", "kubernetes", "aws", "azure", "linux", "django", "flask", "fastapi", "rest", "graphql",
+KNOWN_SKILLS = ["python", "java", "c++", "javascript", "typescript", "html", "css", "react", "next.js",
+    "node", "express", "mongodb", "sql", "mysql", "postgresql", "redis", "firebase", "git",
+    "docker", "kubernetes", "aws", "azure", "linux", "django", "flask", "fastapi", "rest api", "graphql",
     "socket.io", "tailwind", "bootstrap", "data structures", "algorithms", "machine learning"]
 
 def skills_in(text):
