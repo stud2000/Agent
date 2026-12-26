@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Job Agent</title><link rel="stylesheet" href="style.css">
+<h1>Job Agent</h1><p id="msg"></p>
+<section id="auth">
+  <input id="email" type="email" placeholder="Email"><input id="password" type="password" placeholder="Password (8+ characters)">
+  <button id="login">Log in</button> <button id="register">Create account</button>
+  <p>We store your email, a hashed password, your profile, resume text and saved jobs. You can delete them at any time.</p>
+</section>
+<section id="main" hidden>
+  <input id="name" placeholder="Your name"><input id="role" placeholder="Role, e.g. full stack developer">
+  <input id="skills" placeholder="Skills, comma separated"><textarea id="resume" rows="6" placeholder="Paste your resume text"></textarea>
+  <button id="save">Save profile</button> <button id="search">Find jobs</button>
+  <button id="logout">Log out</button> <button id="remove">Delete account</button>
+  <h2>Learn next</h2><ul id="learn"></ul>
+  <h2>Jobs</h2><p>Listings from <a href="https://himalayas.app" target="_blank" rel="noopener">Himalayas</a></p><div id="jobs"></div>
+</section>
+<script src="app.js"></script>

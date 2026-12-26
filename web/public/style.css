@@ -1,0 +1,4 @@
+:root { color-scheme: light dark }
+body { font-family: sans-serif; max-width: 700px; margin: auto; padding: 1em }
+input, textarea { display: block; width: 100%; box-sizing: border-box; margin: .4em 0; padding: .5em }
+button, select { padding: .4em .8em; margin: .2em 0 }
