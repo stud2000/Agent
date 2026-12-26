@@ -1,0 +1,11 @@
+{
+  "name": "Your Name",
+  "roles": ["full stack developer", "frontend developer", "software engineer intern"],
+  "skills": ["javascript", "react", "node", "express", "mongodb", "c++"],
+  "locations": ["india", "pune", "worldwide", "asia", "remote"],
+  "exclude": ["senior", "sr", "lead", "staff", "principal", "manager"],
+  "min_score": 30,
+  "followup_days": 7,
+  "greenhouse": [],
+  "lever": []
+}

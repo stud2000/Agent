@@ -1,0 +1,5 @@
+.env
+jobs.db
+resume.pdf
+resume.txt
+__pycache__/
