@@ -9,7 +9,7 @@ TOKEN = secrets.token_hex(16)
 pending = False  # True while waiting for "confirm send"
 
 HELP = ("You can say: find jobs, list jobs, preview applications, send applications, check replies, "
-        "report, skills for job 3, prepare job 3, message for job 3, mark job 3 interview, or open job 3.")
+        "report, what should I learn, skills for job 3, prepare job 3, message for job 3, mark job 3 interview, or open job 3.")
 NUMBERS = {w: str(i) for i, w in enumerate(
     "zero one two three four five six seven eight nine ten eleven twelve".split())}
 
@@ -40,6 +40,8 @@ def handle(text):
         return run("search")
     if "repl" in t or "follow" in t:
         return run("followup")
+    if "learn" in t:
+        return run("learn")
     if "report" in t:
         return run("report")
     if n:

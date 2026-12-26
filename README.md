@@ -37,3 +37,6 @@ Jobs from [Himalayas](https://himalayas.app) and [Remotive](https://remotive.com
 ## Voice mode
     python voice.py
 Opens in Chrome. Click Speak and say "help". Chrome sends the audio to Google for recognition.
+
+## What to learn next
+    python agent.py learn

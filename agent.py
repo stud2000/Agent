@@ -271,6 +271,24 @@ def cmd_prep(c, cfg, a):
         text += "\n- Walk through your best project.\n- Why this company?\n- Solve one array or string problem aloud."
     print(text)
 
+def cmd_learn(c, cfg, a):
+    """Rank the skills your saved jobs ask for that your resume lacks."""
+    mine = resume_text()
+    jobs = c.execute("SELECT title, description FROM jobs WHERE description != ''").fetchall()
+    if not jobs:
+        print("No saved job descriptions yet. Run search first.")
+        return
+    counts = {}
+    for j in jobs:
+        for s in skills_in(j["title"] + " " + j["description"]):
+            if not has(s, mine):
+                counts[s] = counts.get(s, 0) + 1
+    print(f"Learn next, from {len(jobs)} saved jobs:")
+    for i, (s, n) in enumerate(sorted(counts.items(), key=lambda x: (-x[1], x[0]))[:5], 1):
+        print(f"{i}. {s}: asked in {n} jobs ({round(100 * n / len(jobs))}%)")
+    if not counts:
+        print("No gaps found among the skills the agent knows.")
+
 def safe_cell(v):
     v = "" if v is None else str(v)
     return "'" + v if v.startswith(("=", "+", "-", "@")) else v
@@ -351,7 +369,7 @@ def main():
     load_env()
     p = argparse.ArgumentParser(description="Job application agent")
     sub = p.add_subparsers(dest="cmd", required=True)
-    for name in ("search", "list", "followup", "resume", "report"):
+    for name in ("search", "list", "followup", "resume", "report", "learn"):
         sub.add_parser(name)
     sub.add_parser("apply").add_argument("id", type=int)
     x = sub.add_parser("contact")
