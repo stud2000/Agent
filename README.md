@@ -24,3 +24,12 @@ Needs Python 3.10+, no packages.
     python agent.py prep 3                       # interview questions
     python agent.py status 3 interview
     python agent.py report                       # summary and applications.csv
+
+## Automatic mode
+    python agent.py auto          # preview, sends nothing
+    python agent.py auto --send   # applies by email, follows up, emails you a report
+Run it daily at 10:00 (use your folder's real path):
+
+    schtasks /create /tn JobAgent /sc daily /st 10:00 /tr "C:\path\to\Agent\run_daily.bat"
+
+Jobs from [Himalayas](https://himalayas.app) and [Remotive](https://remotive.com).

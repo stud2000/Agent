@@ -6,6 +6,9 @@
   "exclude": ["senior", "sr", "lead", "staff", "principal", "manager"],
   "min_score": 30,
   "followup_days": 7,
+  "country": "IN",
+  "auto_min_score": 40,
+  "max_per_day": 5,
   "greenhouse": [],
   "lever": []
 }
