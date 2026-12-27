@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Job Agent</title><link rel="stylesheet" href="style.css">
+<title>Job Agent</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap"><link rel="stylesheet" href="style.css">
 <header><h1>Job Agent</h1><button id="logout" hidden>Log out</button></header>
 <div id="msg" role="status" hidden></div>
 <section id="auth" class="panel">
@@ -9,28 +9,32 @@
   <p class="muted">We store your email, hashed password, profile, resume PDF and saved jobs. You can delete them at any time.</p>
 </section>
 <main id="main" hidden>
-  <section id="verify" class="panel">
-    <h2>Verify your email to send applications</h2>
-    <button id="sendcode">Email me a code</button><input id="code" inputmode="numeric" placeholder="6-digit code">
+<aside>
+  <section id="verify" class="panel notice">
+    <h2>Verify your email</h2><p class="muted">Needed before you can send applications.</p>
+    <button id="sendcode">Email me a code</button><input id="code" inputmode="numeric" placeholder="6-digit code" aria-label="Code">
     <button id="checkcode" class="primary">Verify</button>
   </section>
   <section class="panel">
     <h2>Your profile</h2>
     <label id="drop"><input id="file" type="file" accept="application/pdf" hidden><span id="filetext"></span></label>
-    <input id="name" placeholder="Your name"><input id="role" placeholder="Role, e.g. full stack developer">
-    <input id="skills" placeholder="Skills, comma separated">
-    <button id="save" class="primary">Save profile</button> <button id="search">Find jobs</button>
+    <label>Name<input id="name"></label><label>Role you want<input id="role" placeholder="full stack developer"></label>
+    <label>Skills, separated by commas<textarea id="skills" rows="3"></textarea></label>
+    <button id="save">Save profile</button> <button id="search" class="primary">Find jobs</button>
   </section>
+  <section class="panel"><h2>Learn next</h2><ul id="learn"></ul></section>
+  <button id="remove" class="link">Delete account</button>
+</aside>
+<div>
   <div id="stats"></div>
-  <section class="panel">
+  <section class="panel send">
     <button id="apply" class="primary">Auto apply by email</button> <button id="followup">Send follow-ups</button>
-    <div id="confirm" hidden><p id="who"></p><button id="yes" class="primary">Send now</button> <button id="no">Cancel</button></div>
     <p id="quota" class="muted"></p>
+    <div id="confirm" hidden><p id="who"></p><button id="yes" class="primary">Send now</button> <button id="no">Cancel</button></div>
   </section>
-  <input id="filter" placeholder="Search by title or company">
+  <input id="filter" placeholder="Search by title or company" aria-label="Search jobs">
   <div id="tabs"></div><div id="jobs"></div>
   <p class="muted">Listings from <a href="https://himalayas.app" target="_blank" rel="noopener">Himalayas</a></p>
-  <section class="panel"><h2>Learn next</h2><ul id="learn"></ul></section>
-  <button id="remove">Delete account</button>
+</div>
 </main>
 <script src="app.js"></script>

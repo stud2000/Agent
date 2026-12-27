@@ -1,17 +1,35 @@
-:root { color-scheme: light dark; --a: #4f46e5; --line: #8884 }
-body { font-family: system-ui, sans-serif; max-width: 760px; margin: auto; padding: 1em }
-header { display: flex; justify-content: space-between; align-items: center }
-.panel, article { border: 1px solid var(--line); border-radius: 12px; padding: 1em; margin: .8em 0 }
-article { transition: transform .15s } article:hover { transform: translateY(-2px); border-color: var(--a) }
-input:not([type=file]) { display: block; width: 100%; box-sizing: border-box; margin: .4em 0; padding: .7em; border: 1px solid var(--line); border-radius: 8px }
-button, select { padding: .5em 1em; margin: .2em 0; border: 1px solid var(--line); border-radius: 8px; cursor: pointer }
-.primary, button.on { background: var(--a); color: #fff }
+:root { color-scheme: light dark; --bg: #eef3f1; --card: #fff; --ink: #122b29; --accent: #0f6b5c; --mark: #ffd84d; --line: #d3dfdb }
+@media (prefers-color-scheme: dark) { :root { --bg: #0f1c1b; --card: #172826; --ink: #e8f1ee; --accent: #35a48f; --line: #2b423e } }
+* { box-sizing: border-box }
+body { font: 16px/1.5 'Bricolage Grotesque', system-ui, sans-serif; background: var(--bg); color: var(--ink); max-width: 1100px; margin: auto; padding: 0 1.2em 3em }
+header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--ink); margin-bottom: 1.2em }
+h1 { font-weight: 800; font-size: 2rem; margin: .5em 0 } h2 { font-size: 1.15rem; margin: 0 0 .6em }
+main { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 1.4em; align-items: start }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1.1em; margin-bottom: 1em }
+.notice { border: 2px solid var(--mark) }
+#auth { max-width: 420px; margin: 3em auto }
+input, textarea, select { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: .55em .7em }
+input:not([type=file]), textarea { display: block; width: 100%; margin: .2em 0 .7em; resize: vertical }
+button { font: inherit; font-weight: 600; color: inherit; background: none; border: 1.5px solid var(--accent); border-radius: 6px; padding: .5em 1em; cursor: pointer; margin: .15em 0 }
+button.primary, button.on { background: var(--accent); color: #fff }
+button.link { border: 0; text-decoration: underline; opacity: .7 }
 button:disabled { opacity: .5; cursor: wait }
-#drop { display: block; border: 2px dashed var(--a); border-radius: 12px; padding: 1.5em; text-align: center; cursor: pointer }
-#stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5em; text-align: center }
-#stats div { border: 1px solid var(--line); border-radius: 12px; padding: .6em }
-#stats b { display: block; font-size: 1.5em }
-progress { width: 100%; accent-color: var(--a) }
-.muted { opacity: .7; font-size: .9em }
-#msg { position: fixed; bottom: 1em; left: 50%; transform: translateX(-50%); background: var(--a); color: #fff; padding: .7em 1.2em; border-radius: 8px }
+:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px }
+#drop { display: block; border: 2px dashed var(--accent); border-radius: 8px; padding: 1em; text-align: center; cursor: pointer; margin-bottom: .8em }
+#stats { display: flex; flex-wrap: wrap; gap: 2.5em; margin-bottom: 1em }
+#stats b { display: block; font-size: 2.2rem; font-weight: 800; line-height: 1.1 }
+#tabs { display: flex; flex-wrap: wrap; gap: .3em; margin-bottom: .8em }
+#tabs button { font-size: .85rem; padding: .25em .8em; border-color: var(--line) }
+#jobs { background: var(--card); border: 1px solid var(--line); border-radius: 10px }
+#jobs > p { padding: 0 1em }
+article { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; gap: 1em; align-items: center; padding: 1em; overflow-wrap: anywhere }
+article + article { border-top: 1px solid var(--line) }
+article p { margin: .15em 0 }
+article a { color: inherit; font-weight: 600; font-size: 1.05rem }
+.score { text-align: center } .score b { display: block; font-size: 1.5rem; font-weight: 800; color: var(--accent) }
+.ready { display: inline-block; background: var(--mark); color: #122b29; padding: 0 .4em }
+.muted { opacity: .7; font-size: .9rem }
+ul { padding-left: 1.2em }
+#msg { position: fixed; bottom: 1em; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: .7em 1.2em; border-radius: 8px; z-index: 2 }
 [hidden] { display: none !important }
+@media (max-width: 800px) { main { grid-template-columns: 1fr } article { grid-template-columns: 60px minmax(0, 1fr) } article select { grid-column: 2; justify-self: start } }

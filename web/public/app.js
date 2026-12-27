@@ -49,17 +49,28 @@ function draw() {
   $('jobs').replaceChildren(...(list.length ? list.map(card) : [el('p', 'No jobs here yet.')]));
 }
 
+function where(location) {
+  const list = location.split(', ');
+  if (list.length <= 3) return location;
+  return list.includes('India') ? `India and ${list.length - 1} other countries` : `${list.length} countries`;
+}
+
 function card(j) {
-  const box = el('article'), link = el('a', `${j.title} at ${j.company}`), bar = el('progress'), pick = el('select');
+  const box = el('article'), score = el('div'), info = el('div'), pick = el('select');
+  const link = el('a', j.title);
   if (/^https?:/.test(j.url)) Object.assign(link, { href: j.url, target: '_blank', rel: 'noopener' });
-  bar.max = 100; bar.value = j.score;
+  score.className = 'score';
+  score.append(el('b', `${j.score}%`), el('small', 'match'));
+  const mail = el('p', j.email ? `Email ready: ${j.email}` : 'No email in this post. Apply on the job page.');
+  mail.className = j.email ? 'ready' : 'muted';
   for (const s of STATES) pick.add(new Option(s));
   pick.value = j.status;
+  pick.setAttribute('aria-label', 'Status');
   pick.onchange = async () => {
     try { await api('jobs/' + j.id, 'PATCH', { status: pick.value }); await load(false); say('Saved'); } catch (e) { say(e.message); }
   };
-  box.append(link, el('p', `${j.score}% match, ${j.location}`), bar,
-    el('p', j.email ? `Hiring email: ${j.email}` : 'No email in this post: apply through the link'), pick);
+  info.append(link, el('p', `${j.company}, ${where(j.location)}`), mail);
+  box.append(score, info, pick);
   return box;
 }
 
