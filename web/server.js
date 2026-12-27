@@ -5,7 +5,6 @@ const { SKILLS, has, match, learn } = require('./match');
 const mail = require('./mail');
 const crypto = require('crypto');
 const multer = require('multer');
-const pdfParse = require('pdf-parse/lib/pdf-parse.js');
 
 const User = mongoose.model('User', new mongoose.Schema({
   email: { type: String, unique: true, required: true },
@@ -61,6 +60,11 @@ app.get('/api/me', requireUser, (req, res) => {
       location: j.location, score: j.score, status: j.status, email: j.email, due: due(j) })) });
 });
 
+async function pdfText(buffer) {
+  const { getDocumentProxy, extractText } = await import('unpdf');
+  const doc = await getDocumentProxy(new Uint8Array(buffer));
+  return (await extractText(doc, { mergePages: true })).text.trim();
+}
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 2 * 1024 * 1024, files: 1 } }).single('resume');
 app.post('/api/resume', requireUser, limit, (req, res, next) => upload(req, res, async err => {
   if (err) return res.status(400).json({ error: 'Upload one PDF under 2 MB' });
@@ -68,7 +72,7 @@ app.post('/api/resume', requireUser, limit, (req, res, next) => upload(req, res,
     const file = req.file;
     if (!file || file.buffer.subarray(0, 5).toString() !== '%PDF-') return res.status(400).json({ error: 'Choose a PDF file' });
     let text = '';
-    try { text = (await pdfParse(file.buffer)).text.trim(); } catch {}
+    try { text = await pdfText(file.buffer); } catch (e) { console.error(e.message); }
     if (text.length < 50) return res.status(400).json({ error: 'No readable text in this PDF. Export it from your editor, not as a scan.' });
     const u = req.user;
     u.pdf = file.buffer;
