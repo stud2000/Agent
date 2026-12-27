@@ -26,10 +26,11 @@ article { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; gap: 1
 article + article { border-top: 1px solid var(--line) }
 article p { margin: .15em 0 }
 article a { color: inherit; font-weight: 600; font-size: 1.05rem }
+.actions { display: flex; flex-direction: column; gap: .4em; justify-content: center }
 .score { text-align: center } .score b { display: block; font-size: 1.5rem; font-weight: 800; color: var(--accent) }
 .ready { display: inline-block; background: var(--mark); color: #122b29; padding: 0 .4em }
 .muted { opacity: .7; font-size: .9rem }
 ul { padding-left: 1.2em }
 #msg { position: fixed; bottom: 1em; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: .7em 1.2em; border-radius: 8px; z-index: 2 }
 [hidden] { display: none !important }
-@media (max-width: 800px) { main { grid-template-columns: 1fr } article { grid-template-columns: 60px minmax(0, 1fr) } article select { grid-column: 2; justify-self: start } }
+@media (max-width: 800px) { main { grid-template-columns: 1fr } article { grid-template-columns: 60px minmax(0, 1fr) } .actions { grid-column: 2; justify-content: start } }
