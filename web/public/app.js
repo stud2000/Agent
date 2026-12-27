@@ -70,8 +70,40 @@ function card(j) {
     try { await api('jobs/' + j.id, 'PATCH', { status: pick.value }); await load(false); say('Saved'); } catch (e) { say(e.message); }
   };
   info.append(link, el('p', `${j.company}, ${where(j.location)}`), mail);
-  box.append(score, info, pick);
+  const actions = el('div'), go = el('button', j.status === 'new' ? 'Apply' : 'Applied');
+  actions.className = 'actions';
+  go.className = 'primary';
+  go.disabled = j.status !== 'new';
+  go.onclick = () => applyTo(j, go);
+  actions.append(go, pick);
+  box.append(score, info, actions);
   return box;
+}
+
+// With a hiring email the agent sends it. Otherwise only the job site can take the application.
+async function applyTo(j, button) {
+  if (!j.email) {
+    if (!/^https?:/.test(j.url)) return say('This job has no valid link');
+    window.open(j.url, '_blank', 'noopener');
+    const note = `Hello,\n\nI am applying for the ${j.title} role at ${j.company}. My skills include ${me.skills.slice(0, 5).join(', ')}.\n\nRegards,\n${me.name || ''}`;
+    try { await navigator.clipboard.writeText(note); } catch { return say('Job page opened. Set the status to applied after you submit.'); }
+    return say('Job page opened and cover note copied. Set the status to applied after you submit.');
+  }
+  if (button.textContent !== 'Confirm send') {
+    button.textContent = 'Confirm send';
+    return say(`Click again to email your resume to ${j.email}`);
+  }
+  button.disabled = true;
+  try {
+    const d = await api('apply/' + j.id, 'POST');
+    await load(false);
+    say(d.sent ? `Application sent to ${j.email}` : d.failed ? 'The email service rejected it. Try again later.'
+      : 'Not sent: daily limit reached or you already wrote to this address');
+  } catch (e) {
+    say(e.message);
+    button.disabled = false;
+    button.textContent = 'Apply';
+  }
 }
 
 async function upload(file) {

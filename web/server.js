@@ -150,9 +150,9 @@ function sendRoute(path, pick, build, mark) {
     try {
       let sent = 0, failed = 0;
       const used = new Set(u.jobs.filter(j => j.status !== 'new').map(j => j.email));
-      for (const job of u.jobs.filter(j => pick(j, used))) {
+      for (const job of u.jobs.filter(j => pick(j, used, req))) {
         if (left(u) <= 0) break;
-        if (path.endsWith('apply') && used.has(job.email)) continue;
+        if (path.startsWith('/api/apply') && used.has(job.email)) continue;
         const day = today();
         u.sentCount = (u.sentDay === day ? u.sentCount || 0 : 0) + 1;
         u.sentDay = day;
@@ -166,10 +166,12 @@ function sendRoute(path, pick, build, mark) {
     } finally { busy.delete(u.id); }
   }));
 }
-sendRoute('/api/apply', (j, used) => j.status === 'new' && j.email && !used.has(j.email),
-  (u, j) => ({ subject: `Application: ${j.title} - ${u.name}`, attachment: u.pdf,
-    text: `Hello,\n\nI am applying for the ${j.title} role at ${j.company}. My skills include ${u.skills.filter(s => has(s, j.description)).slice(0, 5).join(', ')}. My resume is attached.\n\nPlease reply to ${u.email}.\n\nRegards,\n${u.name}` }),
-  j => { j.status = 'applied'; j.appliedAt = new Date(); });
+const fresh = (j, used) => j.status === 'new' && j.email && !used.has(j.email);
+const application = (u, j) => ({ subject: `Application: ${j.title} - ${u.name}`, attachment: u.pdf,
+    text: `Hello,\n\nI am applying for the ${j.title} role at ${j.company}. My skills include ${u.skills.filter(s => has(s, j.description)).slice(0, 5).join(', ')}. My resume is attached.\n\nPlease reply to ${u.email}.\n\nRegards,\n${u.name}` });
+const applied = j => { j.status = 'applied'; j.appliedAt = new Date(); };
+sendRoute('/api/apply', fresh, application, applied);
+sendRoute('/api/apply/:id', (j, used, req) => String(j._id) === req.params.id && fresh(j, used), application, applied);
 sendRoute('/api/followup', due,
   (u, j) => ({ subject: `Follow-up: ${j.title} - ${u.name}`,
     text: `Hello,\n\nI applied for the ${j.title} role and remain very interested. Is there any update?\n\nPlease reply to ${u.email}.\n\nRegards,\n${u.name}` }),
