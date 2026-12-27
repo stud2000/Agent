@@ -1,4 +1,17 @@
-:root { color-scheme: light dark }
-body { font-family: sans-serif; max-width: 700px; margin: auto; padding: 1em }
-input, textarea { display: block; width: 100%; box-sizing: border-box; margin: .4em 0; padding: .5em }
-button, select { padding: .4em .8em; margin: .2em 0 }
+:root { color-scheme: light dark; --a: #4f46e5; --line: #8884 }
+body { font-family: system-ui, sans-serif; max-width: 760px; margin: auto; padding: 1em }
+header { display: flex; justify-content: space-between; align-items: center }
+.panel, article { border: 1px solid var(--line); border-radius: 12px; padding: 1em; margin: .8em 0 }
+article { transition: transform .15s } article:hover { transform: translateY(-2px); border-color: var(--a) }
+input:not([type=file]) { display: block; width: 100%; box-sizing: border-box; margin: .4em 0; padding: .7em; border: 1px solid var(--line); border-radius: 8px }
+button, select { padding: .5em 1em; margin: .2em 0; border: 1px solid var(--line); border-radius: 8px; cursor: pointer }
+.primary, button.on { background: var(--a); color: #fff }
+button:disabled { opacity: .5; cursor: wait }
+#drop { display: block; border: 2px dashed var(--a); border-radius: 12px; padding: 1.5em; text-align: center; cursor: pointer }
+#stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5em; text-align: center }
+#stats div { border: 1px solid var(--line); border-radius: 12px; padding: .6em }
+#stats b { display: block; font-size: 1.5em }
+progress { width: 100%; accent-color: var(--a) }
+.muted { opacity: .7; font-size: .9em }
+#msg { position: fixed; bottom: 1em; left: 50%; transform: translateX(-50%); background: var(--a); color: #fff; padding: .7em 1.2em; border-radius: 8px }
+[hidden] { display: none !important }

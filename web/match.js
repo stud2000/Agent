@@ -5,13 +5,18 @@ const SKILLS = ['python', 'java', 'c++', 'javascript', 'typescript', 'html', 'cs
 const has = (word, text) =>
   new RegExp(`(?<!\\w)${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\w)`, 'i').test(text);
 
+// Only hiring-style addresses: other addresses in a post are often privacy, support or accessibility desks.
+const HR = /\b(?:careers?|jobs?|hr|hiring|talent|recruit(?:ing|ment|er)?|apply|resumes?)(?:[._+-][\w-]+)?@[\w-]+(?:\.[\w-]+)+/i;
+const findEmail = text => (String(text).match(HR) || [''])[0].toLowerCase();
+
 function match(j, skills) {
   if (/\b(senior|sr|lead|staff|principal|manager)\b/i.test(j.title)) return null;
-  const description = String(j.description || '').replace(/<[^>]+>/g, ' ').slice(0, 3000);
-  const hits = skills.filter(s => has(s, `${j.title} ${description}`)).length;
+  const full = String(j.description || '').replace(/<[^>]+>/g, ' ');
+  const hits = skills.filter(s => has(s, `${j.title} ${full}`)).length;
   if (!hits) return null;
-  return { url: j.applicationLink, title: j.title, company: j.companyName, description,
-    location: (j.locationRestrictions || []).join(', ') || 'Worldwide', score: Math.round(100 * hits / skills.length) };
+  return { url: j.applicationLink, title: j.title, company: j.companyName, description: full.slice(0, 3000),
+    email: findEmail(full), location: (j.locationRestrictions || []).join(', ') || 'Worldwide',
+    score: Math.round(100 * hits / skills.length) };
 }
 
 function learn(jobs, resume) {
